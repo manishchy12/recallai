@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecallAI — Chat with your recordings</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/tabler-icons.min.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- Global Navbar (shown after login) -->
+  <nav id="navbar" class="navbar hidden">
+    <div class="nav-left">
+      <div class="nav-brand">
+        <span class="brand-bolt">⚡</span>RecallAI
+      </div>
+    </div>
+    <div class="nav-right">
+      <img id="user-avatar" class="user-avatar" src="" alt="avatar" />
+      <span id="user-name" class="user-name-text"></span>
+      <button class="btn-text-sm" onclick="logout()">
+        <i class="ti ti-logout"></i> Sign out
+      </button>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════
+       Screen 1 — Login (Hero Split)
+  ════════════════════════════════════ -->
+  <div id="screen-login" class="screen active">
+    <div class="login-split">
+
+      <!-- Hero left column -->
+      <div class="login-hero">
+        <div class="hero-inner">
+          <div class="hero-brand">
+            <span class="hero-bolt">⚡</span>
+            <span class="hero-name">RecallAI</span>
+          </div>
+          <h1 class="hero-title">Chat with everything you've ever recorded</h1>
+          <p class="hero-sub">AI-powered recall for gameplay, work sessions, study — with timestamps, highlight reels, and auto dashboards.</p>
+          <div class="hero-features">
+            <div class="hero-feature"><span class="hf-icon"><i class="ti ti-brain"></i></span><span>Ask anything — AI finds the exact moment</span></div>
+            <div class="hero-feature"><span class="hf-icon"><i class="ti ti-clock"></i></span><span>Clickable timestamps jump to the right second</span></div>
+            <div class="hero-feature"><span class="hf-icon"><i class="ti ti-sparkles"></i></span><span>Compile highlight reels in one click</span></div>
+            <div class="hero-feature"><span class="hf-icon"><i class="ti ti-chart-bar"></i></span><span>Auto dashboards with key metrics & insights</span></div>
+            <div class="hero-feature"><span class="hf-icon"><i class="ti ti-messages"></i></span><span>Chat across multiple recordings at once</span></div>
+          </div>
+          <div class="hero-uc-row">
+            <span class="huc-pill">🎮 Gaming</span>
+            <span class="huc-pill">💼 Work</span>
+            <span class="huc-pill">📚 Study</span>
+            <span class="huc-pill">🎬 Content</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login right column -->
+      <div class="login-form-side">
+        <div class="login-card">
+          <div class="login-logo">
+            <span class="logo-bolt">⚡</span>
+            <h1 class="logo-text">RecallAI</h1>
+          </div>
+          <p class="login-tagline">Sign in to get started</p>
+          <div id="google-signin-container" class="google-signin-container"></div>
+          <div class="login-divider"><span>or</span></div>
+          <button class="btn-secondary btn-full" onclick="enableDemoMode()">
+            <i class="ti ti-player-play"></i> Try Demo Mode
+          </button>
+          <p class="login-note">Demo uses sample gaming data — no API keys needed</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       Screen 2 — Setup
+  ════════════════════════════════════ -->
+  <div id="screen-setup" class="screen">
+    <div class="setup-container">
+      <div class="setup-header">
+        <h2>Set up your workspace</h2>
+        <p>Connect your video library and choose your recording type</p>
+      </div>
+
+      <div class="setup-card">
+        <!-- API Key -->
+        <div class="form-group" id="api-key-group">
+          <label class="form-label" for="videodb-key">
+            <i class="ti ti-key"></i> VideoDB API Key
+          </label>
+          <div class="input-icon-row">
+            <input type="password" id="videodb-key" placeholder="vdb_..." class="form-input" oninput="checkSetupReady()" />
+            <button class="icon-btn" onclick="toggleKeyVisibility()" title="Show/hide key">
+              <i class="ti ti-eye" id="key-eye-icon"></i>
+            </button>
+          </div>
+          <p class="form-hint">
+            <i class="ti ti-shield-lock"></i> Stored in your browser only — never sent to our servers
+          </p>
+        </div>
+
+        <!-- Use Case Selector -->
+        <div class="form-group">
+          <label class="form-label">What are you recording?</label>
+          <div class="use-case-grid">
+            <div class="use-case-card" data-id="gamer" onclick="selectUseCase('gamer')">
+              <span class="uc-emoji">🎮</span>
+              <span class="uc-label">Gaming</span>
+              <span class="uc-desc">Highlights, kills, best moments</span>
+            </div>
+            <div class="use-case-card" data-id="student" onclick="selectUseCase('student')">
+              <span class="uc-emoji">📚</span>
+              <span class="uc-label">Study Session</span>
+              <span class="uc-desc">Topics covered, breakthroughs</span>
+            </div>
+            <div class="use-case-card" data-id="worker" onclick="selectUseCase('worker')">
+              <span class="uc-emoji">💼</span>
+              <span class="uc-label">Work Session</span>
+              <span class="uc-desc">Tasks done, decisions made</span>
+            </div>
+            <div class="use-case-card" data-id="creator" onclick="selectUseCase('creator')">
+              <span class="uc-emoji">🎬</span>
+              <span class="uc-label">Content Creation</span>
+              <span class="uc-desc">Best takes, viral moments</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-full" id="continue-btn" onclick="saveSetup()" disabled>
+          Continue <i class="ti ti-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       Screen 3 — Library
+  ════════════════════════════════════ -->
+  <div id="screen-library" class="screen">
+    <div class="library-wrap">
+
+      <!-- Library Header -->
+      <div class="library-hdr">
+        <div class="lib-hdr-left">
+          <button class="back-btn" onclick="showScreen('screen-setup')">
+            <i class="ti ti-settings"></i> Settings
+          </button>
+          <div>
+            <h2 class="lib-title">My Library</h2>
+            <span id="lib-uc-pill" class="lib-uc-pill"></span>
+          </div>
+        </div>
+        <div class="lib-hdr-right">
+          <button class="btn-text-sm" onclick="loadLibrary()" title="Refresh">
+            <i class="ti ti-refresh"></i>
+          </button>
+          <button class="btn-primary" onclick="openAddVideoModal()">
+            <i class="ti ti-plus"></i> Add Video
+          </button>
+        </div>
+      </div>
+
+      <!-- Library Body -->
+      <div class="library-body">
+        <div id="lib-loading" class="lib-state">
+          <div class="spinner"></div>
+          <p>Loading your library...</p>
+        </div>
+        <div id="lib-empty" class="lib-state hidden">
+          <div class="lib-empty-icon"><i class="ti ti-video-off"></i></div>
+          <h3>No videos yet</h3>
+          <p>Upload or record your first session to get started</p>
+          <button class="btn-primary" onclick="openAddVideoModal()">
+            <i class="ti ti-plus"></i> Add your first video
+          </button>
+        </div>
+        <div id="lib-grid" class="lib-grid hidden"></div>
+      </div>
+
+      <!-- Floating Selection Bar -->
+      <div id="selection-bar" class="selection-bar hidden">
+        <div class="sel-left">
+          <i class="ti ti-checkbox"></i>
+          <span id="sel-count">0 selected</span>
+        </div>
+        <div class="sel-right">
+          <button class="btn-primary sel-chat-btn" onclick="chatWithSelected()">
+            <i class="ti ti-messages"></i>
+            <span id="sel-chat-label">Chat with selected</span>
+          </button>
+          <button class="icon-btn sel-clear-btn" onclick="clearSelection()" title="Clear selection">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- .library-wrap -->
+
+  </div><!-- #screen-library -->
+
+  <!-- Global Add Video Modal (outside all screens — overlays any active screen) -->
+  <div id="add-video-modal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
+      <div class="modal-panel" onclick="event.stopPropagation()">
+        <div class="modal-hdr">
+          <h3>Add Video</h3>
+          <button class="icon-btn" onclick="closeAddVideoModal()"><i class="ti ti-x"></i></button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="session-tabs">
+          <button class="session-tab" id="tab-record" onclick="switchTab('record')">
+            <i class="ti ti-screen-share"></i> Record Screen
+          </button>
+          <button class="session-tab active" id="tab-upload" onclick="switchTab('upload')">
+            <i class="ti ti-upload"></i> Upload Video
+          </button>
+          <button class="session-tab" id="tab-paste" onclick="switchTab('paste')">
+            <i class="ti ti-link"></i> Paste Video ID
+          </button>
+        </div>
+
+        <!-- Record Tab -->
+        <div id="tab-content-record" class="tab-content hidden">
+          <div id="record-idle" class="record-idle">
+            <div class="record-icon-wrap">
+              <i class="ti ti-screen-share record-big-icon"></i>
+            </div>
+            <p class="record-title">Record your screen</p>
+            <p class="record-hint">Captures screen + microphone. Auto-uploads and indexes when stopped.</p>
+            <div class="record-options">
+              <label class="record-option">
+                <input type="checkbox" id="record-mic" checked>
+                <span><i class="ti ti-microphone"></i> Include microphone</span>
+              </label>
+            </div>
+
+            <!-- ── Focus Mode ── -->
+            <div class="focus-section">
+              <label class="focus-toggle-row">
+                <input type="checkbox" id="focus-mode-enabled" onchange="toggleFocusMode(this.checked)">
+                <span class="focus-toggle-label">
+                  <i class="ti ti-target"></i> Focus Mode
+                  <span class="focus-new-badge">NEW</span>
+                </span>
+              </label>
+              <div id="focus-goal-wrap" class="focus-goal-wrap hidden">
+                <input type="text" id="focus-goal" class="form-input"
+                       placeholder="Your goal: e.g. 'Fix the auth bug in middleware.py'"
+                       maxlength="200" />
+                <p class="form-hint focus-hint">
+                  <i class="ti ti-bell"></i>
+                  Uploads 60s segments to VideoDB — Claude analyzes and alerts you if you drift
+                </p>
+              </div>
+            </div>
+
+            <button class="btn-primary btn-record-start" onclick="startScreenRecording()">
+              <i class="ti ti-player-record"></i> Start Recording
+            </button>
+          </div>
+
+          <div id="record-active" class="record-active hidden">
+            <div class="record-live-dot"></div>
+            <p class="record-live-label">Recording in progress</p>
+            <p class="record-timer" id="record-timer">00:00</p>
+            <p class="record-size" id="record-size">0 MB recorded</p>
+
+            <!-- Focus status indicator (shown when Focus Mode is on) -->
+            <div id="focus-status-bar" class="focus-status-bar hidden">
+              <div id="focus-dot" class="focus-dot focus-ok"></div>
+              <span id="focus-status-label">Focus mode active</span>
+              <span id="focus-mode-badge" class="focus-mode-badge">Connecting…</span>
+              <span id="focus-check-count" class="focus-check-count"></span>
+            </div>
+            <p class="form-hint" id="focus-screen-hint" style="display:none;margin-top:6px;font-size:11px;color:var(--text-tertiary)">
+              <i class="ti ti-info-circle"></i> Only your screen is monitored — phone distractions are not detected
+            </p>
+
+            <button class="btn-danger btn-full" onclick="stopScreenRecording()">
+              <i class="ti ti-player-stop"></i> Stop &amp; Analyze
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="tab-content-upload" class="tab-content">
+          <div id="upload-zone" class="upload-zone"
+               ondragover="handleDragOver(event)"
+               ondragleave="handleDragLeave(event)"
+               ondrop="handleDrop(event)"
+               onclick="triggerFileInput()">
+            <i class="ti ti-cloud-upload upload-zone-icon"></i>
+            <p class="upload-zone-title">Drop your video here</p>
+            <p class="upload-zone-hint">MP4, MOV, AVI, WebM — up to 2GB</p>
+            <button class="btn-secondary" onclick="event.stopPropagation(); triggerFileInput()">
+              <i class="ti ti-file-upload"></i> Choose File
+            </button>
+          </div>
+          <input type="file" id="file-input" accept=".mp4,.mov,.avi,.webm" class="hidden" onchange="handleFileSelect(event)" />
+          <div id="upload-progress" class="upload-progress hidden">
+            <div class="progress-steps">
+              <div class="progress-step" id="step-upload">
+                <div class="step-dot"><i class="ti ti-upload"></i></div>
+                <div class="step-info">
+                  <span class="step-label">Uploading</span>
+                  <span class="step-sub" id="upload-pct">Preparing...</span>
+                </div>
+              </div>
+              <div class="step-line"></div>
+              <div class="progress-step" id="step-index">
+                <div class="step-dot"><i class="ti ti-brain"></i></div>
+                <div class="step-info">
+                  <span class="step-label">Indexing speech + scenes</span>
+                  <span class="step-sub">Transcribing audio...</span>
+                </div>
+              </div>
+              <div class="step-line"></div>
+              <div class="progress-step" id="step-ready">
+                <div class="step-dot"><i class="ti ti-check"></i></div>
+                <div class="step-info">
+                  <span class="step-label">Ready</span>
+                  <span class="step-sub">Launching workspace</span>
+                </div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-msg" id="progress-msg">Uploading your video...</p>
+          </div>
+        </div>
+
+        <!-- Paste Tab -->
+        <div id="tab-content-paste" class="tab-content hidden">
+          <div class="paste-area">
+            <div class="form-group">
+              <label class="form-label" for="video-id-input">
+                <i class="ti ti-link"></i> VideoDB Video ID
+              </label>
+              <input type="text" id="video-id-input" placeholder="e.g. m-abc123def456"
+                     class="form-input" onkeydown="if(event.key==='Enter') useVideoId()" />
+              <p class="form-hint">Find this in your VideoDB dashboard under the video details</p>
+            </div>
+            <button class="btn-primary btn-full" onclick="useVideoId()">
+              <i class="ti ti-arrow-right"></i> Open in Workspace
+            </button>
+          </div>
+        </div>
+
+      </div><!-- .modal-panel -->
+    </div><!-- .modal-backdrop -->
+
+  <!-- ════════════════════════════════════
+       Screen 4 — Workspace
+  ════════════════════════════════════ -->
+  <div id="screen-workspace" class="screen">
+    <div class="workspace-layout">
+
+      <!-- ── Chat Panel (60%) ── -->
+      <div class="chat-panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span class="panel-title">Chat with your session</span>
+            <span class="live-dot" title="Ready"></span>
+          </div>
+          <div class="panel-header-right">
+            <span class="video-badge" id="chat-video-badge"></span>
+            <button class="btn-text-sm" onclick="showScreen('screen-library'); loadLibrary()">
+              <i class="ti ti-layout-grid"></i> Library
+            </button>
+          </div>
+        </div>
+
+        <div class="messages-area" id="messages-area"></div>
+
+        <div class="quick-queries-bar" id="quick-queries-bar"></div>
+
+        <div class="chat-input-area">
+          <div class="input-row">
+            <textarea id="chat-input" class="chat-textarea"
+                      placeholder="Ask anything about your session..."
+                      rows="1"
+                      onkeydown="handleInputKeydown(event)"
+                      oninput="autoResizeTextarea(this)"></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessageFromInput()">
+              <i class="ti ti-send"></i>
+            </button>
+          </div>
+          <p class="input-hint">Press Enter to send · Shift+Enter for newline</p>
+        </div>
+      </div>
+
+      <!-- ── Dashboard Panel (40%) ── -->
+      <div class="dashboard-panel">
+        <div class="panel-header">
+          <span class="panel-title">Dashboard</span>
+          <button class="icon-btn" onclick="loadDashboard()" title="Refresh dashboard" id="refresh-btn">
+            <i class="ti ti-refresh"></i>
+          </button>
+        </div>
+
+        <div class="dashboard-scroll" id="dashboard-content">
+
+          <div class="dash-loading" id="dash-loading">
+            <div class="spinner"></div>
+            <p>Analyzing your session...</p>
+          </div>
+
+          <div class="dash-error hidden" id="dash-error">
+            <i class="ti ti-alert-circle" style="font-size:2rem;color:var(--error)"></i>
+            <p id="dash-error-msg">Could not load dashboard.</p>
+            <button class="btn-secondary" onclick="loadDashboard()">
+              <i class="ti ti-refresh"></i> Retry
+            </button>
+          </div>
+
+          <div id="dash-loaded" class="hidden">
+
+            <div class="dash-section">
+              <h3 class="dash-section-title">
+                <i class="ti ti-chart-bar"></i> Key Metrics
+              </h3>
+              <div class="metrics-grid" id="metrics-grid"></div>
+            </div>
+
+            <div class="dash-section">
+              <h3 class="dash-section-title">
+                <i class="ti ti-activity"></i> Activity Timeline
+              </h3>
+              <div class="activity-chart" id="activity-chart"></div>
+              <div class="chart-axis">
+                <span>Start</span><span>Mid</span><span>End</span>
+              </div>
+            </div>
+
+            <div class="dash-section">
+              <h3 class="dash-section-title">
+                <i class="ti ti-star"></i> Key Moments
+              </h3>
+              <div class="moments-list" id="moments-list"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
